@@ -33,6 +33,14 @@ class Test(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):pack.bundle(files)
     def test_membrane(self):
         d=dict(cells=[[0,0,'a',100,100,40]],h=1,bars=[['a',[0,0],[1,0],100]],springs=[[[0,0],0,20],[[0,0],1,20],[[1,0],1,20]],lines={'base':[[0,0],[1,0],[0,1]]},cases=[{'loads':{'base':1}}]);r=tools_ecc.fem(d);self.assertLess(r['balance'],1e-8)
+    async def test_csv_guard(self):
+        class S(Virtual):
+            async def write_file(self,p,t):self.files[p]=t.encode()
+        a=harness.Actions(S());first='TEXT /app/readings.csv\na,2\nb,3'
+        await a.execute(first);before=a.s.files['/app/readings.csv']
+        for text in [first+'\n\nDONE Delivered, file',first+'\ninvalid']:
+            _,note=await a.execute(text);self.assertIn('failed',note);self.assertEqual(a.s.files['/app/readings.csv'],before)
+
     async def test_pipeline(self):
         a=harness.Actions(Virtual());calls=[]
         async def ask(msg):

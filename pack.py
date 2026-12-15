@@ -16,6 +16,17 @@ def verify(data,name):
     elif ext=='.ifc':
         upper=data.upper()
         if not all(t in upper for t in [b'ISO-10303-21;',b'END-ISO-10303-21;',b'IFCPROJECT(',b'.LENGTHUNIT.',b'IFCSHAPEREPRESENTATION(']):raise ValueError('IFC missing units, project or shape')
+    elif ext=='.csv':
+        text=data.decode('utf-8-sig')
+        if re.search(r'(?m)^(?:DONE|RUN|TEXT|SHIP|CALL|BIM|PACK|CALC|PLAN|FEM|TOOLS)(?:\s|$)',text):raise ValueError('CSV contains a trailing protocol action')
+        rows=csv.reader(io.StringIO(text,newline=''),strict=True);width=None
+        try:
+            for row in rows:
+                if not row:continue
+                if width is None:width=len(row)
+                if len(row)!=width:raise ValueError('ragged CSV rows')
+        except csv.Error as exc:raise ValueError('invalid CSV') from exc
+        if width is None:raise ValueError('empty CSV')
     elif ext=='.json':json.loads(data)
     elif ext in ('.csv','.md','.txt') and not data.strip():raise ValueError('empty text')
     return hashlib.sha256(data).hexdigest()

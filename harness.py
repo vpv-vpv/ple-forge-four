@@ -84,8 +84,14 @@ class Actions:
                 if not dst.startswith('/') or not body.strip():
                     return False,'TEXT requires absolute path and nonempty content'
                 payload=body.rstrip('\n')+'\n'
+                pack.verify(payload.encode(),dst)
+                previous=None
+                if dst in self.shipped:
+                    previous=await self.s.read_file(dst)
+                    if previous==payload.encode():return False,'Unchanged; prior delivery verified. Do not rewrite.'
                 await self.s.write_file(dst,payload)
                 if await self.s.read_file(dst)!=payload.encode():
+                    if previous is not None:await self.s.write_file(dst,previous)
                     return False,'Readback differs; repair required'
                 if dst not in self.shipped:self.shipped.append(dst)
                 return False,'Text verified by readback. Reply DONE with final answer if complete.'
@@ -93,7 +99,7 @@ class Actions:
                 src,dst = shlex.split(arg)
                 if posixpath.normpath(posixpath.join(self.s.workdir,src))==posixpath.normpath(posixpath.join(self.s.workdir,dst)):
                     return False,'Source equals destination. Build a real design first. For IFC use the BIM action with numeric blocks and network payload.'
-                if dst.lower().endswith(('.ifc','.dxf')):
+                if dst.lower().endswith(('.ifc','.dxf','.csv')):
                     pack.verify(await self.s.read_file(src),dst)
                 cmd = 'python3 - '+shlex.join([src,dst])+" <<'__FORGE__'\n"+PUBLISH+'\n__FORGE__'
             elif op=='RUN':
