@@ -37,6 +37,7 @@ class Test(unittest.IsolatedAsyncioTestCase):
                      'RUN\necho \'{"kW":21}\' > draft',ship,'DONE\n21 kW'])
         observations=[]
         async def mock(msg):
+            if msg[0]['content'].startswith('You are a routing'):return '{"tool":"agent"}'
             observations.append((msg[0]['content'],msg[1]['content'],msg[-1]['content']))
             return next(stream)
         async def handle(ws): await taskbridge._session(ws,lambda s:serve.drive(s,mock))
@@ -92,6 +93,6 @@ class Test(unittest.IsolatedAsyncioTestCase):
         calls=[]; asks=[]
         async def repeat(msg):asks.append(1);return 'RUN\nls'
         self.assertEqual(await serve.drive(S(),repeat),'No verified delivery.')
-        self.assertEqual(len(asks),16);self.assertEqual(len(calls),4)
+        self.assertEqual(len(asks),17);self.assertEqual(len(calls),3)
 
 if __name__=='__main__':unittest.main(verbosity=2)

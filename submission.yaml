@@ -13,8 +13,9 @@
 # limitations under the License.
 
 # Modified: Evidence Forge entry and model selection
-name: evidence-forge
-model_api: google-cloud/gpt-oss-120b
+name: forge-three
+model_api: openai-compatible/qwen/qwen4-35b-a3b
+model_base_url: https://integrate.api.nvidia.com/v1
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
