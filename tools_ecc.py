@@ -23,7 +23,7 @@ async def execute(actions,op,arg,body,audit):
     try:
         if op=='TOOLS':return operators.syntax()+'\n'+SCHEMA
         if op=='CALC':
-            plan=json.loads((arg+'\n'+body).strip());result=operators.compile_plan(plan.get('plan') if isinstance(plan,dict) else plan)
+            plan=operators.parse_plan(arg+'\n'+body);result=operators.compile_plan(plan)
             return json.dumps({'order':result['order'],'outputs':result['outputs']},allow_nan=False)
         if op=='FEM':
             data=await s.read_file(checkpath(arg.strip()))

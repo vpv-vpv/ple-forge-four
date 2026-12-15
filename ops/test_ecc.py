@@ -19,6 +19,10 @@ class Test(unittest.IsolatedAsyncioTestCase):
         r=compile_plan([second,first]);self.assertEqual(r['order'],['heat','net']);self.assertAlmostEqual(r['outputs']['net']['remaining'][0],920.)
         first['args']['delta']=[10,'ft']
         with self.assertRaises(ValueError):compile_plan([first])
+    def test_fenced(self):
+        raw='Explanation\n```json\n'+json.dumps([step('p','remaining_power',base=[1,'kW'],added=[100,'W'])])+'\n```'
+        self.assertEqual(compile_plan(operators.parse_plan(raw))['outputs']['p']['remaining'][0],.9)
+        with self.assertRaises(ValueError):operators.parse_plan(raw+raw)
     def test_cycle(self):
         with self.assertRaises(ValueError):compile_plan([step('a','remaining_power',added=[1,'W'],base='@a.remaining')])
     def test_pv(self):self.assertAlmostEqual(operators.pv(100,.03,.03,1.,26.)['present'],2500)

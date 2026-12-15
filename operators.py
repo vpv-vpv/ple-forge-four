@@ -15,6 +15,9 @@ def pump(flow,head,hydraulic,motor):
 def pv(annual,discount,growth,start,end):
     if not (start.is_integer() and end.is_integer() and 0<=start<end<=200 and min(discount,growth)>-1):raise ValueError('end must exceed start; integer years & rates > -1')
     return {'present':annual*sum(((1+growth)/(1+discount))**j for j in range(int(start)+1,int(end)+1))}
+def annual_series(annual,discount,growth,first_year,last_year):
+    return pv(annual,discount,growth,first_year-1,last_year)
+
 def balance(base,added):return {'remaining':base-added}
 def solids(x,y,w,d,u,v,a,b):
     positive(w,d,a,b);dx=max(x-u-a,u-x-w);dy=max(y-v-b,v-y-d)
@@ -33,7 +36,7 @@ def patch(pressure,coefficient,width,bottom,top,support):
 OPS={
  'heat':(heat,dict(mass='kg/s',cp='J/kg/K',delta='dK'),dict(power='W')),
  'pump_water':(pump,dict(flow='gpm',head='ft',hydraulic='1',motor='1'),dict(input='kW')),
- 'escalating_pv':(pv,dict(annual='USD',discount='1',growth='1',start='yr',end='yr'),dict(present='USD')),
+ 'escalating_pv':(annual_series,dict(annual='USD',discount='1',growth='1',first_year='yr',last_year='yr'),dict(present='USD')),
  'remaining_power':(balance,dict(base='kW',added='kW'),dict(remaining='kW')),
  'rectangle_gap':(solids,{k:'ft' for k in 'xywduvab'},dict(clearance='ft',overlap='ft2')),
  'wind_C':(wind,dict(speed='mph',z='ft',site='ft',kzt='1',kd='1'),dict(pressure='psf',ke='1',kz='1')),
@@ -41,8 +44,18 @@ OPS={
  'patch':(patch,dict(pressure='psf',coefficient='1',width='ft',bottom='ft',top='ft',support='ft'),dict(roof='lb',base='lb'))}
 
 def syntax():
-    rows=[f'{k}('+','.join(f'{v}:{u}' for v,u in args.items())+')->'+','.join(outputs) for k,(_,args,outputs) in OPS.items()]
-    return 'CALC followed by newline then JSON list of 1–48 calculation steps. Each: {"id":"s","op":"...","args":{"argument":[number,"unit"],...},"source":"document and clause"}. Use "@s.output" instead of a literal to link results. Use signed differential temperatures dK/dF. PV: payments start+1 through end, annual in base dollars, rates as fractions. wind_C: Exposure C, 0.00256 Kz Kzt Kd Ke V², Kz min 15ft, Ke from site elevation. pier: cantilever bending + shear. rectangle_gap: lower-left rectangles x,y,w,d and u,v,a,b. Use only where assumptions fit.\n'+'\n'.join(rows)
+    rows=[k+' args '+json.dumps({v:['NUMBER',u] for v,u in args.items()},separators=(',',':'))+' returns '+str(outputs) for k,(_,args,outputs) in OPS.items()]
+    return '''Return ONLY a JSON array. No commands or explanations. Each step={"id":"s","op":"operation_name","args":{"argument":[number,"unit"]},"source":"document and clause"}. Every literal must include its ORIGINAL units. Replace NUMBER with numeric literals. The compiler handles conversions. Allowed units: '''+', '.join(UNITS)+'''. Temperature changes dF or dK; percent uses %. Never manually convert. Never invent operations. A link is a STRING instead of a pair: e.g. if a pump_water step id is p then use "added":"@p.input" in remaining_power. Use the actual returned field name. Annual series uses inclusive first_year to last_year, payments in base dollars. wind_C uses Exposure C only, Ke based on benchmark. rectangle_gap uses lower-left corners and widths/depths. The printed signatures show target units; pass original compatible units.\n'''+'\n'.join(rows)
+
+def parse_plan(raw):
+    # Ignore a redundant action marker and prose AFTER the first complete JSON value. Never run text.
+    raw=raw.strip().removeprefix('CALC').strip()
+    if '```' in raw:
+        blocks=re.findall(r'```(?:json)?\s*(.*?)\s*```',raw,re.S|re.I)
+        if len(blocks)!=1 or raw.count('```')!=2:raise ValueError('ambiguous calculation blocks')
+        raw=blocks[0].strip()
+    obj=json.loads(raw)
+    return obj.get('plan') if isinstance(obj,dict) else obj
 
 def convert(x,unit):
     if not isinstance(x,(tuple,list)) or len(x)!=2 or isinstance(x[0],bool) or not isinstance(x[0],(int,float)) or not isinstance(x[1],str):raise ValueError('expected [number,unit]')
