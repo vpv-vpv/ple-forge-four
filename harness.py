@@ -40,12 +40,12 @@ class Actions:
     async def execute(self, text, audit=False):
         line, _, body = text.strip().partition('\n')
         op, _, arg = line.partition(' ')
-        if audit and op not in ('READ','DONE','TOOLS','CALC','FEM','LIST'):
+        if audit and op not in ('READ','DONE','TOOLS','CALC','FEM','ENERGY','LIST'):
             return False,'Read-only review: READ path, CALC, TOOLS, FEM or DONE only.'
         if op=='READ':
             try:return False,clip((await self.s.read_file(tools_ecc.checkpath(arg.strip()))).decode('utf-8','replace'))
             except (taskbridge.TaskError,ValueError,KeyError):return False,'Could not read requested project file.'
-        if op in {'CALC','TOOLS','FEM','PACK'}:
+        if op in {'CALC','TOOLS','FEM','PACK','ENERGY'}:
             return False,clip(await tools_ecc.execute(self,op,arg,body,audit))
         if re.fullmatch(r'(?i)(?:done\s*)+',text.strip()): return True,'done'
         if op=='RUN' and re.match(r'^(?:CALL|LIST|TEXT|SHIP) ',body):return False,'Send that action directly, not inside RUN.'
@@ -223,12 +223,16 @@ async def drive(session, ask_one):
         try:
             if not a.clients:
                 if '.csv' in session.instruction.lower():a.source_notes=await design.referenced(session,a)
-                result=await asyncio.wait_for(router.fastpath(a,ask_one),min(total*.3,440))
+                if re.search(r'\bPNG\b',session.instruction,re.I):
+                    import draw
+                    result=await asyncio.wait_for(draw.dispatch(a,ask_one),min(total*.35,900))
+                else:
+                    result=await asyncio.wait_for(router.fastpath(a,ask_one),min(total*.3,440))
                 if result:
                     session.final_message=result
                     await session.log('typed delivery verified; stopping')
                     return result
-        except (asyncio.TimeoutError,ValueError,TypeError,IndexError,AttributeError,KeyError,ArithmeticError,AssertionError,taskbridge.TaskError):
+        except (asyncio.TimeoutError,ValueError,TypeError,IndexError,AttributeError,KeyError,ArithmeticError,AssertionError,taskbridge.TaskError,OSError,StopIteration):
             await session.log('typed route inapplicable; using tool loop')
         if not a.source_notes:a.source_notes=await design.referenced(session,a)
     for name,turns,share,directive in phases:

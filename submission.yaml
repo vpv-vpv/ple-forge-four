@@ -13,12 +13,13 @@
 # limitations under the License.
 
 # Modified: Evidence Forge entry and model selection
-name: forge-three
+name: forge-four
 model_api: openai-compatible/qwen/qwen4-35b-a3b
 model_base_url: https://integrate.api.nvidia.com/v1
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+  && /opt/harness/venv/bin/python {src}/install_ocr.py /opt/harness/tessdata
 serve: /opt/harness/venv/bin/python {src}/serve.py
 
 env:

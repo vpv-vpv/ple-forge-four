@@ -1,9 +1,9 @@
 """Optional typed tool protocol. Only calculations run on the harness. Data and output paths are in the evaluator's task container."""
 import asyncio, json, posixpath, shlex, hashlib, secrets, zipfile
 from xml.etree.ElementTree import ParseError
-import operators, pack, taskbridge
+import operators, pack, taskbridge, thermal
 
-HELP='''CALC followed by a newline and a JSON list evaluates typed thermal, hydraulic, economic, rectangle, wind and pier calculations. Use TOOLS for schemas. Every number needs [value,unit] and every step needs a source. FEM /path/to/input.json runs a sparse Q4 membrane, see TOOLS first. PACK /absolute/file.zip followed by newline and a JSON mapping of required output basenames to prepared task paths checks and publishes a package. Do not copy inputs as outputs. Use RUN for task-side document extraction and writing component files. Never use TEXT for binary, IFC or CAD. Never use unverified measurements or claim a successful delivery without checking the tool result.'''
+HELP='''CALC followed by a newline and a JSON list evaluates typed thermal, hydraulic, economic, rectangle, wind and pier calculations. Use TOOLS for schemas. Every number needs [value,unit] and every step needs a source. ENERGY /path/to/readings.json checks and sums {"hours":number,"bins":[{"hours":number,"kw":{"component":number}}]} and calculates coincident peak. FEM /path/to/input.json runs a sparse Q4 membrane, see TOOLS first. PACK /absolute/file.zip followed by newline and a JSON mapping of required output basenames to prepared task paths checks and publishes a package. Do not copy inputs as outputs. Use RUN for task-side document extraction and writing component files. Never use TEXT for binary, IFC or CAD. Never use unverified measurements or claim a successful delivery without checking the tool result.'''
 SCHEMA='''FEM: a JSON file with cells:[[grid_i,grid_j,zone,EAx,EAy,Ghat],...], h:square side ft, bars:[[name,[x,y],[x,y],EA],...], springs:[[[x,y],direction 0 or 1,k_kip_in],...], lines:{name:[[x1,y1],[x2,y2],[nx,ny]]}, cases:[{loads:{line_name:signed_kip_per_ft},moment:kip_ft}]. Grid lower left node (i*h,j*h); axial stiffnesses in kip/ft for cells, kip for bars. Linear axial bars along axes, 2x2 Gauss, Cartesian boundary lines, nearest nodal springs, tributary rotation about centroid. Use only for this idealization. Returns peak summaries and equilibrium check, not certification.'''
 
 def checkpath(p):
@@ -25,6 +25,9 @@ async def execute(actions,op,arg,body,audit):
         if op=='CALC':
             plan=operators.parse_plan(arg+'\n'+body);result=operators.compile_plan(plan)
             return json.dumps({'order':result['order'],'outputs':result['outputs']},allow_nan=False)
+        if op=='ENERGY':
+            raw=await s.read_file(checkpath(arg.strip()))
+            return json.dumps(thermal.coincident(json.loads(raw)),allow_nan=False)
         if op=='FEM':
             data=await s.read_file(checkpath(arg.strip()))
             if len(data)>3_000_000:raise ValueError('input exceeds 3 MB')

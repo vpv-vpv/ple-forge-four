@@ -4,3 +4,5 @@ websockets==15.0.1
 numpy==2.2.6
 scipy==1.15.3
 shapely==2.1.2
+pillow==12.3.0
+tesserocr==2.13.0

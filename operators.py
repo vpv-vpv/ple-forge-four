@@ -1,5 +1,5 @@
 """Project-neutral engineering kernels. Every scalar signature includes units; no expressions or paths executed."""
-import math,json,re,itertools
+import math,json,re,itertools,thermal
 # Canonical dimensions: length, mass, time, temperature, currency. Absolute temperatures are not differences.
 UNITS={'1':('ratio',1),'%':('ratio',.01),'m':('L',1),'mm':('L',.001),'ft':('L',.3048),'in':('L',.0254),'m2':('area',1),'ft2':('area',.09290304),'mph':('speed',.44704),'m/s':('speed',1),'ksi':('pressure',6894757.293168),'Pa':('pressure',1),'psf':('pressure',47.88025898),'kg/s':('flow',1),'J/kg/K':('cp',1),'kJ/kg/K':('cp',1000),'dK':('delta',1),'dF':('delta',5/9),'W':('power',1),'kW':('power',1000),'MW':('power',1e6),'kWh':('energy',1),'h':('time',1),'USD':('money',1),'yr':('years',1),'kip/in':('stiffness',1),'lb':('force',1),'kip':('force',1000),'gpm':('volume_rate',1),'m3/s':('volume_rate',15850.323141),'hp':('power',745.699872)}
 
@@ -34,6 +34,9 @@ def patch(pressure,coefficient,width,bottom,top,support):
     return {'roof':roof,'base':load-roof}
 # Argument order is preserved by Python dictionaries.
 OPS={
+ 'water_rise':(thermal.capacity_water,dict(heat='W',flow='gpm'),dict(rise='dK')),
+ 'variable_head':(thermal.variable_head,dict(flow='gpm',reference='gpm',static='ft',friction='ft'),dict(head='ft')),
+ 'makeup':(thermal.makeup,dict(evap='gpm',drift='gpm',cycles='1'),dict(blowdown='gpm',makeup='gpm')),
  'heat':(heat,dict(mass='kg/s',cp='J/kg/K',delta='dK'),dict(power='W')),
  'pump_water':(pump,dict(flow='gpm',head='ft',hydraulic='1',motor='1'),dict(input='kW')),
  'escalating_pv':(annual_series,dict(annual='USD',discount='1',growth='1',first_year='yr',last_year='yr'),dict(present='USD')),
