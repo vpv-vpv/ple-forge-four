@@ -1,10 +1,30 @@
-# Forge Three | private local development harness
+# Evidence Forge (`forge-four`)
 
-This is a development entry for the PLE kit, not a contest-ready model declaration. The declared Qwen model uses a personal OpenAI-compatible endpoint, never a Google model alias. Pass the development key as MODEL_API_KEY only via the host environment. Use only authorized project data and available quota. Never commit credentials. No benchmark reference solutions, task identifiers, grader code or cached policies are used by the agent.
+Evidence Forge is an Apache-2.0 competition entry for Physical-Engineering's Last Exam (PLE), declared for `google-cloud/gemini-3.8-flash`.
 
-`serve.py` exposes the evaluator WebSocket protocol through Google's Apache-licensed taskbridge.py. `harness.py` orchestrates bounded calls. `router.py` asks the model to select a typed layout or numerical CSV operation or the general tool loop. The layout tool expects metre-based JSON site constraints, rectangular geometry and an IFC example with property names. It aligns the site to the frontage and power side, enumerates road-first massing alternatives around a single branching road, filters candidates and generates STEP text. The scope is limited to screened service yards, a single bus, staged loads and a retention facility. Failure to fit a supported topology falls back to general tools. It is a heuristic, not a guarantee of feasible engineering. Geometry, phase rules and acoustic calculations are approximations. The numerical table path accepts only short, ordered two-column outputs supported by the available operators. Typed results are staged and verified by readback. Plain shell work in non-audit phases can bypass typed checks. Never rely on drafts for construction.
+## Architecture
 
-From this root: `uv run --no-project --python 3.12 --with-requirements requirements.txt python -B -m unittest discover -s ops -v`. From a separate PLE checkout: `uv run python -m kit validate /path/to/entry` and `uv run python eval/run.py /path/to/entry --tasks TASK_ID --trials 1 --attempts 1`. These may consume quota. Do not hand-edit exports. Re-run on a sponsored model and confirm the rules before submission. This branch contains no official competition submission.
-## Forge Four research revision
+- **`serve.py` & `taskbridge.py`**: Exposes the PLE evaluator WebSocket protocol via Google's Apache-2.0 `taskbridge.py` and reads `MODEL_*` / `OPENAI_*` configuration from the container environment.
+- **`harness.py`**: Orchestrates a bounded 4-phase execution loop (`baseline`, `deepen`, `audit`, `repair`) capped at 31 model calls per task, with read-only independent audit isolation (`audit` phase restricts actions to `READ`, `CALC`, `TOOLS`, `FEM`, `ENERGY`, `LIST`, and `DONE`) and atomic `SHIP` / `TEXT` / `BIM` delivery verification by readback. Short-budget tasks (`<= 900s`) use a single bounded `brief` loop.
+- **Typed Fast-Paths & Compilers**:
+  - `books.py`, `records.py`, `workshop.py`, `plant.py`, `membrane.py`, `thermal.py`: Multi-document evidence indexing and typed engineering calculators for complex ZIP deliverables (hydraulics, HVAC plant/cooling tower thermal balance, diaphragm membrane finite-element equilibrium, lifecycle economics, formatted DXF/XLSX/PDF/CSV generation).
+  - `draw.py`, `vision.py`, `grid.py`, `reconcile.py`, `bake.py`, `emit.py`, `route.py`: Drawing/OCR coordination using `tessdata_fast` 4.1.0 (`eng.traineddata`, pinned by SHA-256 in `install_ocr.py`, Apache-2.0).
+  - `router.py`, `design.py`, `frames.py`, `land.py`, `ifc_writer.py`: Typed layout and numerical CSV routing, road-first site massing, and STEP/IFC generation.
+  - `tools_ecc.py`, `operators.py`, `solver.py`, `pack.py`, `publish.py`: In-process Python/SciPy/FEM operators and structural delivery checks.
 
-This local-only revision adds model-selected drawing coordination using a typed mapping between sheet roles and evidence paths; generic thermal balance, variable head and bin aggregation operators; and tests. It includes no task answers or cached drawing data. It targets one family of color-coded rectangular or single-corner-notched room drawings with ruled component tables, a west-side shared service point, and regular floor tiles. The rules for interpreting bay codes, line widths, faces, equipment and layer conventions are specialized; other drafting conventions need separate validation. It uses Tesseract traineddata from tessdata_fast 4.1.0 (Apache 2.0), pinned by SHA-256, fetched only at build time. It cannot certify sprinkler headroom, service clearances, support requirements or penetrations; treat all results as preliminary. No hidden evaluation or submission readiness claimed.
+## Verification
+
+From this repository root:
+
+```bash
+python3 -m py_compile *.py
+python3 -m unittest discover -s ops -p 'test_*.py' -v
+```
+
+From a separate PLE kit checkout:
+
+```bash
+uv run python -m kit validate /path/to/entry
+uv run python -m kit check /path/to/entry --env-file local.env
+uv run python eval/run.py /path/to/entry --env-file local.env
+```

@@ -12,10 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Modified: Evidence Forge entry and model selection
+# Evidence Forge entry for Physical-Engineering's Last Exam
 name: forge-four
-model_api: openai-compatible/qwen/qwen4-35b-a3b
-model_base_url: https://integrate.api.nvidia.com/v1
+model_api: google-cloud/gemini-3.8-flash
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
