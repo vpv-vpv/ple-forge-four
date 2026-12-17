@@ -1,0 +1,1 @@
+IFC4 created from the supplied program; 426 candidates passed internal geometric and routing checks. No external compliance certification. Verified by readback: /app/files/frontier__DCBim__p6_002/submission/model.ifc

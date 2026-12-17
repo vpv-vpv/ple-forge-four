@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-17T05:12:34Z",
+  "harness": {
+    "name": "forge-four",
+    "model_api": "google-cloud/gemini-3.8-flash",
+    "tree": "f8927a0b0d16a71f0612e9be4e06080a64a6db90fbee9d76c1ba42fab03169e4",
+    "files": {
+      ".gitignore": "100644 9859819f676199b4a808401d27ca33e694a302ca",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 d571349b0b1f93587eb4b563ad934ff6ce49632b",
+      "bake.py": "100644 5ebea0a4e607a9fe293124ce6a2db37e668c78e6",
+      "books.py": "100644 2ef1f9829032575768318d8c0047adcc1cdd507e",
+      "design.py": "100644 e053d5ea61993876edf1a9615fcedd2282016406",
+      "draw.py": "100644 0743d70c2df6a56018f96d44ad5f404bf6385ca9",
+      "emit.py": "100644 5881abf6c9cdd3d729baa0c889583abd80045714",
+      "frames.py": "100644 193737fcb052041f42cd7166fd5d917eb6f9c40a",
+      "grid.py": "100644 cb29e8df43cd85a58fb4d841fdeac5bbadece54c",
+      "harness.py": "100644 46d6d34f2e62761206e7ef8c888307b866178524",
+      "ifc_writer.py": "100644 43fd5001e361cabc8126bbfcbd839e9ee38bb350",
+      "install_ocr.py": "100644 cab07f9715d49a01c1655ccdd19bfe56881b047d",
+      "land.py": "100644 f652f15f979290f96e35ef1497e04323b27da504",
+      "membrane.py": "100644 f32e9553e1fe29326d4cdbf7b79747b5d46a6ba3",
+      "operators.py": "100644 39586ac633ffb7dd4be9af1fd7070750b1e8b9e8",
+      "ops/test_ecc.py": "100644 f4b6ef483af55078ccf5dff6943e28ef570dcf0e",
+      "ops/test_forge.py": "100644 104197d93a642cdec0b48c579949fcdaadd48f74",
+      "ops/test_router.py": "100644 29d13118ccde9b7735874ef9320923563f728bd3",
+      "ops/test_thermal.py": "100644 1d2e69a7bac55428ced747cf66ef3efe5b8ee71f",
+      "pack.py": "100644 7eaf4e123d11035086dad56ab30219659bc72eb4",
+      "plant.py": "100644 9e98a09749f8b83fc6d79d16e54c9dc9b9bedb41",
+      "publish.py": "100644 954f01a419ca27bcc27ea1d5c51e5b6523926c99",
+      "reconcile.py": "100644 3e09caa06637188cafbe086cc2a400779c050556",
+      "records.py": "100644 7039d0cfeb05557005d6f09b9a31e5a98e4176a7",
+      "requirements.txt": "100644 b8b57e8e45069fdf70df7674f3130d86bb4b67cf",
+      "route.py": "100644 735f3988de48479cfa70f13befd8cf5a3e7407cb",
+      "router.py": "100644 1440b436b36de645fc016f538ccd80a3376f0ac6",
+      "serve.py": "100644 37cbd816611786d25ee855ebfe707817bc102eb9",
+      "solver.py": "100644 85e4950fa5803ebe5843565e396b3d7d6bb6ec6b",
+      "submission.yaml": "100644 da1bfce10507d6e0d1a136641e967d8c6bfff982",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
+      "thermal.py": "100644 0dc49a0c35c695b3fa573e3a08c912900be344d6",
+      "tools_ecc.py": "100644 7cdf00f3408e593db1c43bb737fb48fd6d358743",
+      "vision.py": "100644 2249de70e0e7d29e6e0cd5d9a6f4a5411fc4f04c",
+      "workshop.py": "100644 9b4f10e845851e92ea477e80df05dc257a242749"
+    },
+    "commit": "94b18c1105f45a98611b4a04a2d74461211ee667",
+    "dirty": false
+  },
+  "tasks": {
+    "data-center-site-model": {
+      "run": "forge-four-20261216-063516",
+      "trial": "data-center-site-model__mG6Ndfg",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "f8927a0b0d16a71f0612e9be4e06080a64a6db90fbee9d76c1ba42fab03169e4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "0670c1d3bffc1e6663fb97164eec29860f86cc99"
+      },
+      "final_message": "9f268f9acec000513ce9a94cb6d787a888e49b85",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
